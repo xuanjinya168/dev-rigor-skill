@@ -12,7 +12,7 @@
 3. **过度设计或偷懒省略**：动不动套三层抽象，或写 `// 其余逻辑同上`。
 4. **口头宣称“已完成”**：只看“能编译”，没跑真实测试也没验证边界。
 
-`dev-rigor` 用一份轻量规范解决这四个问题：
+`dev-rigor` 用一份轻量规范解决这四个问题，并**按任务规模自动分档**：改动不超过 2 个文件、不动公共契约的小任务走快速通道（跳过需求与方案文档，直接最小改动加真实验证），只有复杂任务才走完整五步。
 
 ```mermaid
 flowchart LR
@@ -32,16 +32,16 @@ flowchart LR
 
 ## 自动文档落盘规范
 
-需求和方案默认自动落盘到当前项目的 `docs/<feature>/` 目录，采用**演进式更新**（主文件永远保持最新完整版，修订时自动把旧版归档到 `archive/`）：
+标准流程下，需求和方案默认自动落盘到当前项目的 `docs/<feature>/` 目录（已有同功能目录时沿用），文件编号与阶段编号一致，采用**演进式更新**：主文件永远保持最新完整版，并维护修订记录表。旧版本在 git 仓库中由 git 历史保存；只有不在 git 管理下的项目才复制归档到 `archive/`。
 
 ```text
 docs/
 └── <feature>/
     ├── 01-需求理解.md          # 需求阶段自动写入
     ├── 02-方案设计.md          # 方案阶段自动写入
-    ├── 03-代码审查.md          # 仅在用户要求落盘时写入
-    ├── 04-bug修复.md           # 仅在用户要求落盘时写入
-    └── archive/                # 再次更新时自动归档旧版本
+    ├── 04-代码审查.md          # 仅在用户要求落盘时写入
+    ├── 05-bug修复.md           # 仅在用户要求落盘时写入
+    └── archive/                # 仅非 git 项目再次更新时归档旧版本
 ```
 
 ## 安装方式
@@ -56,8 +56,15 @@ npx skills add https://github.com/xuanjinya168/dev-rigor-skill
 
 克隆仓库后，将 `skills/dev-rigor` 复制到对应工具的全局 skills 目录即可：
 
-- **OpenCode / Claude Code**：`~/.claude/skills/dev-rigor/`（Windows：`C:\Users\<用户名>\.claude\skills\dev-rigor\`）
-- **Cursor**：`~/.cursor/skills/dev-rigor/`
+| 工具 | 全局目录 | 项目级目录 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/dev-rigor/` | `.claude/skills/dev-rigor/` |
+| OpenCode | `~/.config/opencode/skills/dev-rigor/`（也兼容 `~/.claude/skills/`） | `.opencode/skills/dev-rigor/` |
+| Cursor | `~/.cursor/skills/dev-rigor/` | `.cursor/skills/dev-rigor/` |
+| Codex | `~/.codex/skills/dev-rigor/` | `.codex/skills/dev-rigor/` |
+| Antigravity | `~/.gemini/config/skills/dev-rigor/` | `.agents/skills/dev-rigor/` |
+
+> 各工具的 skills 目录可能随版本调整，以其官方文档为准。Windows 下 `~` 即 `C:\Users\<用户名>`。
 
 ```bash
 git clone https://github.com/xuanjinya168/dev-rigor-skill.git
@@ -74,8 +81,11 @@ Copy-Item -Recurse -Force .\dev-rigor-skill\skills\dev-rigor "$HOME\.claude\skil
 | **需求理解** | 「我想在 POS 里加一个结账赠品校验功能，帮我整理需求」 | 追问模糊点，落盘 `docs/<feature>/01-需求理解.md` |
 | **方案设计** | 「需求可以，帮我做方案设计」 | 读现有代码、查影响面、对比方案，落盘 `docs/<feature>/02-方案设计.md` |
 | **代码实现** | 「按方案开始写代码」 | 按最小改动实现并跑真实测试，输出改动与验证证据 |
+| **快速通道** | 「登录按钮文案拼错了，修一下」 | 不写文档，查引用后直接修改并给出验证结果 |
 | **代码审查** | 「帮我审查刚才改的代码，重点看影响面和并发」 | 对抗式挑刺清单 + 爆炸半径评估 |
 | **Bug 修复** | 「这里报错了：xxx，帮我排查修复」 | 先复现、定位根因、修复并补回归测试 |
+
+安装后可用 [examples/trigger-tests.md](./skills/dev-rigor/examples/trigger-tests.md) 中的对话自测触发、分档与落盘行为是否符合预期。
 
 ## 目录结构
 
@@ -83,10 +93,13 @@ Copy-Item -Recurse -Force .\dev-rigor-skill\skills\dev-rigor "$HOME\.claude\skil
 dev-rigor-skill/
 ├── README.md
 ├── LICENSE
+├── .gitignore
 └── skills/
     └── dev-rigor/
         ├── SKILL.md
-        └── reference/
+        ├── examples/
+        │   └── trigger-tests.md
+        └── references/
             ├── 01-requirement.md
             ├── 02-design.md
             ├── 03-implementation.md
