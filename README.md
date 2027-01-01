@@ -61,7 +61,7 @@ npx skills add https://github.com/xuanjinya168/dev-rigor-skill
 | Claude Code | `~/.claude/skills/dev-rigor/` | `.claude/skills/dev-rigor/` |
 | OpenCode | `~/.config/opencode/skills/dev-rigor/`（也兼容 `~/.claude/skills/`） | `.opencode/skills/dev-rigor/` |
 | Cursor | `~/.cursor/skills/dev-rigor/` | `.cursor/skills/dev-rigor/` |
-| Codex | `~/.codex/skills/dev-rigor/` | `.codex/skills/dev-rigor/` |
+| Codex | `~/.agents/skills/dev-rigor/` | `.agents/skills/dev-rigor/` |
 | Antigravity | `~/.gemini/config/skills/dev-rigor/` | `.agents/skills/dev-rigor/` |
 
 > 各工具的 skills 目录可能随版本调整，以其官方文档为准。Windows 下 `~` 即 `C:\Users\<用户名>`。
